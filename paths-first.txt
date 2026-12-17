@@ -1,0 +1,8 @@
+sites, pulse magnitude through, cases 4 1.6 8
+conditional coefficient range 1.4174783079471884 2.7457807248310666
+max integral, relative slope-sum, negative errors 0.01234940294957354 0.06673071253950913 0.0061747014747860094
+path gate False
+sites, pulse magnitude through, cases 16 3.2 2
+conditional coefficient range 1.736903711630117e-10 5.21012089874484
+max integral, relative slope-sum, negative errors 0.027429572430445193 3.687673153410479 0.01371478621508778
+path gate False

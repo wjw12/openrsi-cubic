@@ -1,0 +1,58 @@
+OR5 · Codex analytical extension, 17 Dec 2026 UTC
+Selected tool input and output excerpts. Personal paths, identifiers, unrelated
+work and intervening text omitted. The first draft used a larger combinatorial
+constant. A second agent suggested walking the odd parities, then tracking
+immediate backtracks. The final version walks both copies and keeps the two
+attenuations from each nonterminal backtrack. See volume.md for full arguments.
+
+06:42:22 gate write
+cat >> materials/gate.md <<'MD'
+
+5. Analytical follow-up after the fixed-mesh experiments. Prove a bound on the continuum finite coefficient at fixed positive interaction that is linear in system size, at least for a specified nonempty high-temperature range. Check whether the proof also gives an explicit simultaneous size and offset regime for the actual sign loss, keeping track of the power of volume in the remainder. The fixed-offset thermodynamic question remains a separate test. No empirical thresholds apply to these inequalities.
+MD
+
+06:44:30 proof write excerpts
+### Keeping the decay on the zero set
+
+Fix $i\\ne j$ and any site $l$. Then
+$$
+\\left\\langle |D_l F|^{5/2}G_{ij}^{1/2}\\right\\rangle_*
+ \\le K(g) Z_0\\left(\\frac{\\rho^{d(i,j)}}{1-\\rho}\\right)^{1/4}.
+$$
+Slice in $x=x_l$ holding the bridges and other endpoints fixed. Write $a=\\sqrt{\\phi_g(x)}F$ for the variance-$g$ Gaussian density $\\phi_g$, and let $b$ be the Hilbert-space vector of the two crossed traces times $\\sqrt{\\phi_g(x)/2}$ in normalized two-time $L^2$. Its norm is $\\sqrt{\\phi_g(x)}G_{ij}$. The sliced expression is the sum over simple roots $r$ of
+$$
+|a'(r)|^{3/2}\\|b(r)\\|^{1/2}.
+$$
+On each unit interval $I$ the sum of $|a'(r)|$ is bounded by $\\sup_I |a'|+\\int_I |a''|$ by Rolle between consecutive roots. Sobolev embedding in one dimension, also for Hilbert-valued functions, bounds the required sum by $c\\|a\\|_{H^2(I)}^{3/2}\\|b\\|_{H^1(I)}^{1/2}$. Use half-open intervals for counting and apply Hölder both in summation and in the remaining expectation.
+
+06:44:44 size and date output
+9308 materials/volume.md
+Thu Dec 17 06:44:37 UTC 2026
+
+06:45:18 proof append excerpt
+Each nonisolated root has a consecutive neighbor within $2h$. Its squared slope is at most $4h^2\\sup |A''|^2$ on that connecting interval, by Rolle. The connecting intervals have bounded overlap, even counting repetitions. The nonisolated part of the proposed leading term is therefore at most $c h^5 U_2$. To bound the actual integral outside the isolated intervals, partition the line into cells of length $h$. Each contributing cell has a point with a nonisolated root between the two arguments. Its enlargement by $3h$ at both ends contains that root and a second root, and hence a zero of $A'$. Throughout that cell both arguments have function values bounded by $c h^2\\sup |A''|$ on the enlargement, by two integrations. Summing over the enlarged cells costs at most $c h^5 U_2$ by bounded overlap. We obtain
+$$
+\\left|\\int[-A(x+h)A(x-h)]_+ dx-
+\\tfrac43 h^3 \\sum_r|A'(r)|^2\\right|
+\\le c h^5(U_2+\\sqrt{U_1 U_3}).
+$$
+
+06:45:19 size and date output
+12502 materials/volume.md
+Thu Dec 17 06:45:19 UTC 2026
+
+06:48:19 proof edit excerpt
+In that copy only, scale all current hoppings incident on $v$ by a common parameter $u$ from zero to one. At zero the trace vanishes because that site's parity commutes with the Hamiltonian. Throughout the interpolation the Hamiltonian is the convex combination with weights $(1+u)/2,(1-u)/2$ of the current Hamiltonian and its conjugate by site parity. Hence the partition function cannot increase above its pre-interpolation value, by convexity and unitary invariance of $\\operatorname{Tr}\\exp$.
+
+Write the original trace as the integral of the derivative. Duhamel differentiation inserts one of at most four incident one-copy hopping operators, with **unnormalized** time integral of total length $\\beta$ across all intervening segments. Each operator has norm at most one because a single-spin edge hop plus its adjoint has eigenvalues $0,\\pm1$, and the current hopping modulus is at most one. The insertion toggles parity at $v$ and at the chosen neighbor $w$. Thus at each fixed set of times and parameters the same argument applies with odd sites $w,j$ in the interpolated Hamiltonian, unless $w=j$.
+
+06:50:24 proof edit excerpt
+A sharper estimate keeps just the attenuations due to immediate reversals. In one copy write $d=d(i,j)$ and let its walk be $v_0=i,\\ldots,v_d$. At step $a$ the interpolation variable $u_a$ scales all current edges incident on $v_{a-1}$. The derivative inserts the pre-interpolation hopping on the chosen edge. **Later** derivatives retain $u_a$ whenever they choose any edge incident on $v_{a-1}$. If $v_{a+1}=v_{a-1}$, step $a+1$ uses this multiplier, and so does step $a+2$ if present, regardless of its direction. Integrating $u_a^2$ gives a factor $1/3$ for each such immediate reversal, except that a reversal on the last step costs $1/2$. These products use distinct variables even for overlapping reversals. All uncounted attenuation factors are at most one. The walks have at most four first-step choices and subsequently at most three nonreversing choices plus the reversing one. The total per-copy bound including time integration is thus at most
+$$
+\\tfrac32\\cdot 4\\beta^d (3+1/3)^{d-1} < 2 (10\\beta/3)^d.
+$$
+
+06:50:25 file inspection output excerpts
+issue.md:20:Best known result: Our accompanying finite-volume argument gives $\ell_L(h)=c_L|h|^3+O(n^{3/2}|h|^5)$ for $|h|\le\sqrt{\beta U/n}$ at fixed $\beta,U$, with $c_L>0$. For $0<\beta<3/10$ we obtain $\sup_L c_L<\infty$. At all temperatures $0\le\ell_L(h)\le h^2/(2\beta U)$.
+materials/volume.md:5:1. If $0<\beta<3/10$ and $\rho=(10\beta/3)^2$, then $0<C_n\le K(g,\rho)n$. The condition is sufficient and quite restrictive. No restriction on $U>0$ is needed.
+materials/volume.md:47:\mathbb E|D_l^m Q_{ij}(s,t)|^2\le 4 Z_0\rho^{d(i,j)}\quad(i\ne j)

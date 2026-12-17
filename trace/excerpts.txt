@@ -1,0 +1,137 @@
+OR5 · Codex tool excerpts, 17 Dec 2026 UTC
+These excerpts document this independent proof check and estimator experiment only.
+The earlier research trajectory is outside this record. Private paths, unrelated
+work, machine setup, identities, and intervening text are omitted. Tool wrapper
+cubicrun executes the Python file with single-threaded BLAS on the indicated
+number of physical cores. Complete tested code and tabulated output accompany
+these excerpts. The call times are distinct from the times outputs were read.
+
+06:20:32 gate write excerpt
+1. On the plaquette compare the predicted acceptance and signed integrals at h=0 and 0.6 against a deterministic Fock-space transfer trace. Require agreement within five independent-sample standard errors plus 10⁻⁷. Compare the conditional negative mass at h=0.6 against independent direct determinant sampling with the same criterion and demand at least 20 direct negative draws per mesh. Insufficient negative draws leave this comparison unresolved. Estimate the coefficient with descriptive uncertainty. Require at least 100 nonzero root observations per mesh and standard error below 20% for a resolved ensemble estimate. Use 2¹⁸ independent proposals per mesh. Check loss divided by h³ against the estimated coefficient at h=0.01 to within 3% on the same conditional samples. This is a consistency test using common samples. A finite mesh does not certify a continuum result.
+
+2. Separately test deterministic residual histories on the plaquette and 4×4 periodic lattice at β=1, U=3. Force a plaquette exchange by four pulses, and add Gaussian perturbations. Check at least five histories with simple contributing roots on each graph. Compare the signed and absolute mean-mode integrals to direct opposite-spin determinant quadrature at h=0.2, requiring absolute agreement within 10⁻⁶ relative to the zero-offset conditional mass. Check the root slope by direct differentiation or a cofactor calculation to relative 10⁻⁴ in the normalized sum. If numerical conditioning fails, report the failure and try higher precision or a better-conditioned control. These are selected histories, not thermodynamic or ensemble evidence.
+
+06:20:42 literature command excerpt
+for k in 10.1103/PhysRevB.92.045110 10.1103/PhysRevB.93.115102; do
+$l get "$k" > "raw/get-\${k##*/}.txt"
+for op in refs cites; do $l "$op" "$k" "sign problem" >"raw/$op-\${k##*/}.txt"; done
+done
+for k in 1501.02832 1410.8535; do $l fulltext "arXiv:$k" --grep "filling|negative eigen|fugacity" > raw/$k.txt; done
+
+06:22:09 code write excerpt
+def residual(fields,step):
+    m,size,_ = fields.shape
+    mean = fields.sum(axis=(0,2))/4
+    coeff = np.ones((size,5))
+    for j in (1,2,3):
+        ids = np.flatnonzero(COUNTS==j)
+        transfer = step[np.ix_(ids,ids)]
+        result = np.eye(len(ids))
+        for f in fields:
+            result = (result*np.exp((f-mean[:,None]/m)@OCC[ids].T)[:,None,:])@transfer
+        coeff[:,j] = np.trace(result,axis1=1,axis2=2)
+    return coeff
+
+06:22:18 run command
+await eval(load('cubicrun'))('sample.py > sample.txt && cat sample.txt',5,{yield_time_ms:100})
+
+06:24:22 output excerpts
+mesh, direct proposals, accepted in other stream 4 262144 255152
+direct negative count, B/Z0 and SE 35 1.178031174634735e-06 2.8068166046993423e-07
+positive root observations, C, SE, loss(.01)/.01^3 18 1.6479603398446635e-05 5.600236814607365e-06 1.6479395020061836e-05
+trace, negative, coefficient precision, cubic consistency (True, True, False, True)
+mesh, direct proposals, accepted in other stream 8 262144 220263
+direct negative count, B/Z0 and SE 19 4.034240381261086e-07 1.444060763536741e-07
+positive root observations, C, SE, loss(.01)/.01^3 6 6.598134786412001e-06 3.3958813775026417e-06 6.59796514241376e-06
+trace, negative, coefficient precision, cubic consistency (True, False, False, True)
+mesh, direct proposals, accepted in other stream 16 262144 182593
+direct negative count, B/Z0 and SE 22 2.6436689150284585e-07 8.172561359463404e-08
+positive root observations, C, SE, loss(.01)/.01^3 2 6.109703043734117e-06 4.3889155247444086e-06 6.109623409768895e-06
+trace, negative, coefficient precision, cubic consistency (True, True, False, True)
+
+06:24:36 gate write excerpt
+3. Follow-up after the original coefficient precision check failed. At four slices use a fresh independent stream of 2²² unsigned proposals. Avoid rejecting near-root histories by integrating the mean mode in the proposal density itself. Weight each draw by the conditional squared signed path sum divided by the conditional squared unsigned path sum, divided by the known acceptance probability. Require at least 100 nonzero root observations, relative standard error below 20%, agreement with the original independent direct negative integral within five combined standard errors plus 10⁻⁷, and small-offset consistency as in check 1. This check measures the same fixed mesh. Retain the earlier failures.
+
+06:24:53 code write excerpt
+def run(seed):
+    init = setup(4)
+    z0 = init[4][0]
+    rng = np.random.default_rng(seed)
+    d = np.arange(5)-2
+    gram = np.exp(.75*(d[:,None]+d)**2)
+    def M(c):
+        return np.sum((c@gram)*c,axis=1)
+    res = []
+    for _ in range(64):
+        f = draw(init,rng,2048,True)
+        c = residual(f,init[1])
+        ca = residual(f,abs(init[1]))
+        accept = M(c)/M(ca)
+        assert min(accept)>0 and max(accept) <=1+1e-12
+        res.append(np.column_stack([accept/z0,conditional(c)*accept[:,None]/z0]))
+    data = np.vstack(res)
+    return data.sum(0),(data**2).sum(0),np.count_nonzero(data[:,-1]),len(data)
+
+06:24:53 run command
+await eval(load('cubicrun'))('improve.py > improve.txt && cat improve.txt',5,{yield_time_ms:100})
+
+06:25:25 output
+n, roots 4194304 2022
+unit mass, signed and negative at h=.6 and .01, C
+ [9.99984129e-01 1.05494106e+00 1.33093920e-06 9.99998769e-01
+ 6.18696358e-12 1.23739406e-05]
+SE
+ [3.18728474e-05 3.32064492e-05 3.63735926e-08 3.18725424e-05
+ 1.67979599e-13 3.35958907e-07]
+loss(.01)/.01^3 1.2373942380086255e-05
+checks True True True True
+
+06:26:53 run command
+await eval(load('cubicrun'))('paths.py > paths.txt && cat paths.txt',1,{yield_time_ms:200})
+
+06:27:07 output excerpt
+sites, pulse magnitude through, cases 4 1.6 8
+conditional coefficient range 1.4174783079471884 2.7457807248310666
+max integral, relative slope-sum, negative errors 0.01234940294957354 0.06673071253950913 0.0061747014747860094
+path gate False
+sites, pulse magnitude through, cases 16 3.2 2
+conditional coefficient range 1.736903711630117e-10 5.21012089874484
+max integral, relative slope-sum, negative errors 0.027429572430445193 3.687673153410479 0.01371478621508778
+path gate False
+
+06:27:18 correction and rerun
+await eval(load("or5"))(`cd materials; cp paths.txt paths-first.txt; sed -i -e 's/np.poly(-eig).real\\[::-1\\]/np.poly(-eig).real/' -e 's/range(71,79)/range(71,111)/' -e 's/1.6, 2., 2.4, 2.8, 3.2/1.6, 1.8, 2., 2.2, 2.4, 2.6, 2.8, 3., 3.2/' paths.py
+date -u`)
+await eval(load("cubicrun"))('paths.py > paths.txt && cat paths.txt',1,{yield_time_ms:100})
+
+06:27:40 output
+sites, pulse magnitude through, cases 4 1.6 40
+conditional coefficient range 0.8309218200282192 2.817509973108776
+max integral, relative slope-sum, negative errors 3.8191672047105385e-14 3.7703173916270316e-13 5.358560817292357e-15
+path gate True
+sites, pulse magnitude through, cases 16 2.0 12
+conditional coefficient range 0.08418826616407163 6.081917558049663
+max integral, relative slope-sum, negative errors 1.2142509220325337e-12 7.104983268391152e-12 2.056957035256879e-13
+path gate True
+
+06:28:13 gate write excerpt
+4. Extend the successful unsigned mean-mode test to 8 and 16 steps. Keep 2²² independent proposals for each and the same thresholds of check 3. Use fresh independent direct estimates with 2²⁰ proposals per mesh, requiring at least 20 direct negative contributions and the original five-standard-error comparisons. Describe mesh differences without extrapolating.
+
+06:28:13 run command
+await eval(load('cubicrun'))('refine.py > refine.txt && cat refine.txt',5,{yield_time_ms:100})
+
+06:29:20 output excerpt
+mesh, n, roots, direct n, direct negatives 8 4194304 1308 1048576 114
+unit mass, signed and negative at h=.6 and .01, C
+ [1.00003632e+00 1.06027254e+00 5.27494727e-07 1.00005235e+00
+ 2.47942720e-12 4.95887510e-06]
+SE
+ [8.41896652e-05 8.46195698e-05 1.88717646e-08 8.41895772e-05
+ 8.77024570e-14 1.75405060e-07]
+loss(.01)/.01^3 4.958594825221551e-06
+direct acceptance, signed, negative (last divided by Z0) 0.8410642639256275 0.8917280671192308 5.513382452085274e-07
+SE 0.00016917159156377455 0.00016665774234445708 8.551259787134769e-08
+checks True True True True True True
+
+06:31:11 proof write excerpt
+One can arrange a simple log-fugacity root without moving far from this negative example. A constant diagonal drift with sufficiently separated entries makes the one-body generator real symmetric with simple spectrum by disjoint Gershgorin intervals. Its exponential also has simple spectrum. Interpolate linearly in the fields from the negative example to this drift. The discriminant of the endpoint characteristic polynomial is real analytic in the interpolation parameter by the finite ordered series, and is nonzero at the second endpoint. Thus arbitrarily close to the first endpoint there is a negative-trace example with simple spectrum. Since $\\det(I+zX)$ starts at one at $z=0$ and is negative at $z=1$, it has a positive simple root. Subtracting the mean ramp translates that log root. It persists on a relatively open set of residual paths by continuity. Brownian motion gives positive probability to every uniform neighborhood of a piecewise linear path starting at zero. The continuous projection onto residual paths therefore gives this set positive probability. Hence $C_n>0$. This construction uses finite volume throughout.
